@@ -171,3 +171,26 @@ body.bar-on .tv-bar { transform: none; }
   padding: 0.6em 1.2em; font-weight: 800; font-size: 15px; cursor: pointer; transition: opacity 0.4s;
 }
 body.idle .fs-btn, body.preview .fs-btn { opacity: 0; pointer-events: none; }
+
+/* ---------- phone held upright (for demos) ---------- */
+@media (orientation: portrait) {
+  body.tv { --u: min(1.9vw, 0.95vh); }
+  #stage { padding: calc(var(--u) * 9) calc(var(--u) * 3) calc(var(--u) * 4); }
+  .tv-bar { height: calc(var(--u) * 7); }
+  .tv-bar-title { font-size: calc(var(--u) * 2.4); white-space: nowrap; }
+  .tv-bar-round { white-space: nowrap; }
+  .tv-bar-round { font-size: calc(var(--u) * 2); }
+  .choices { grid-template-columns: 1fr; }
+  .q-xl { font-size: calc(var(--u) * 5); }
+  .q-l { font-size: calc(var(--u) * 4.4); }
+  .q-m { font-size: calc(var(--u) * 3.8); }
+  .q-s { font-size: calc(var(--u) * 3.2); }
+  .choices.c-m .choice { font-size: calc(var(--u) * 2.8); }
+  .choices.c-s .choice { font-size: calc(var(--u) * 2.4); }
+  .welcome-title { font-size: calc(var(--u) * 8); }
+  .welcome-tagline { letter-spacing: 0.12em; }
+  .sb-list.two-col { grid-template-columns: 1fr; }
+  .sb-row, .two-col .sb-row { font-size: calc(var(--u) * 2.6); }
+  .times-up { white-space: nowrap; }
+  .fs-btn { font-size: 13px; }
+}

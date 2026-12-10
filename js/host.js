@@ -194,15 +194,22 @@
     box.classList.remove("hidden");
     $("prepAll").disabled = true;
     let skipOnline = !navigator.onLine;
+    let failures = 0;
+    let usedBackup = false;
     try {
       for (let k = 0; k < indexes.length; k++) {
         const i = indexes[k];
         box.innerHTML = `<span class="spinner"></span> Getting questions for round ${i + 1} (${k + 1} of ${indexes.length})… <span class="muted">Online questions take about 5 seconds per round.</span>`;
-        await buildInto(i, { skipOnline, onOffline: () => { skipOnline = true; } });
+        let failed = false;
+        await buildInto(i, { skipOnline, onOffline: () => { failed = true; } });
+        // Only give up on the internet after two rounds in a row fail.
+        failures = failed ? failures + 1 : 0;
+        if (failures >= 2) skipOnline = true;
+        if (failed) usedBackup = true;
         renderRounds();
       }
-      box.innerHTML = skipOnline
-        ? "✓ Done. Couldn't reach Open Trivia DB, so the built-in pack was used where needed."
+      box.innerHTML = skipOnline || usedBackup
+        ? "✓ Done. Couldn't reach Open Trivia DB for some rounds, so the built-in pack was used there. Press ↻ New questions on a round to try again."
         : "✓ All set! Questions are saved and ready.";
     } finally {
       preparing = false;

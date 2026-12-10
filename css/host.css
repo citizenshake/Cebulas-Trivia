@@ -38,7 +38,7 @@ main { padding: 0 24px 40px; }
 }
 .card h2 { margin: 0 0 10px; color: var(--primary); font-size: 24px; }
 .card h3 { margin: 0 0 8px; font-size: 18px; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 0 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 16px; }
 .row { display: flex; gap: 8px; align-items: center; }
 .row.wrap { flex-wrap: wrap; }
 .row.space { justify-content: space-between; flex-wrap: wrap; }
@@ -107,7 +107,7 @@ textarea { width: 100%; resize: vertical; }
 @media (max-width: 900px) { .plan-fields { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- play ---------- */
-.play-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 0 16px; align-items: start; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(min(320px, 100%), 1fr); gap: 0 16px; align-items: start; }
 @media (max-width: 1000px) { .play-grid { grid-template-columns: 1fr; } }
 .play-status { display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
 .play-status b { color: var(--text); }
@@ -174,3 +174,35 @@ textarea { width: 100%; resize: vertical; }
   border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: all 0.3s; pointer-events: none; z-index: 50; max-width: 90vw;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  body.host { font-size: 15px; }
+  .topbar { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
+  .topbar-logo { height: 42px; }
+  .topbar h1 { font-size: 20px; }
+  .topbar-sub { display: none; }
+  .net { margin-left: auto; font-size: 11px; }
+  #openTv { width: 100%; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; padding: 10px 14px 0; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; padding: 9px 12px; font-size: 14px; }
+  main { padding: 0 10px 30px; }
+  .card { padding: 14px; border-radius: 14px; }
+  .card h2 { font-size: 21px; }
+  #teamForm { flex-wrap: wrap; }
+  #teamForm input { flex: 1 1 100%; }
+  #teamForm .btn { flex: 1; }
+  .plan-row { grid-template-columns: 1fr; }
+  .plan-num { grid-row: auto; font-size: 24px; place-items: start; }
+  .plan-fields { grid-template-columns: 1fr; }
+  .play-status { gap: 6px 12px; font-size: 14px; }
+  .tv-now { margin-left: 0; }
+  .host-q-text { font-size: 20px; }
+  .host-choices { grid-template-columns: 1fr; }
+  .host-timer-num { font-size: 28px; min-width: 76px; }
+  .btn-xl { font-size: 20px; padding: 16px; }
+  .play-secondary .btn { flex: 1 1 calc(50% - 8px); font-size: 14px; padding: 8px; }
+  .round-scores { grid-template-columns: 1fr 1fr; }
+  .custom-items { padding-left: 18px; }
+}

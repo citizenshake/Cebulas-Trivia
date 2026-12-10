@@ -206,6 +206,7 @@
   wake();
 
   Store.subscribe(() => render(false));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(false); });
   setInterval(() => { S.timer && tick(); }, 200);
   // Safety net: re-check saved state every couple of seconds (in case a sync message was missed).
   setInterval(() => render(false), 2000);

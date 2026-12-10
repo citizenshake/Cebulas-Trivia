@@ -23,19 +23,28 @@
     base: "https://opentdb.com/",
     lastCall: 0,
     async getJSON(url) {
-      // The API allows one request every 5 seconds.
-      const wait = 5200 - (Date.now() - OTDB.lastCall);
-      if (wait > 0) await sleep(wait);
-      OTDB.lastCall = Date.now();
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 9000);
-      try {
-        const r = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return await r.json();
-      } finally {
-        clearTimeout(t);
+      // The API allows one request every 5 seconds per internet connection.
+      // Network hiccups and "too many requests" answers are retried a few times.
+      let lastErr;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const wait = 6000 - (Date.now() - OTDB.lastCall);
+        if (wait > 0) await sleep(wait);
+        OTDB.lastCall = Date.now();
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 15000);
+        try {
+          const r = await fetch(url, { signal: ctrl.signal });
+          if (r.status === 429) { lastErr = new Error("too many requests (429)"); continue; }
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return await r.json();
+        } catch (e) {
+          lastErr = e.name === "AbortError" ? new Error("timed out") : e;
+          console.warn("[Open Trivia DB] attempt " + (attempt + 1) + " failed:", lastErr.message, url);
+        } finally {
+          clearTimeout(t);
+        }
       }
+      throw lastErr || new Error("no answer");
     },
     async token(forceNew) {
       const saved = Store.readJSON(Store.KEYS.token, null);
@@ -56,7 +65,8 @@
       try { return decodeURIComponent(s); } catch (e) { return s; }
     },
     async fetch(amount, category, difficulty) {
-      let token = await OTDB.token(false);
+      let token = null;
+      try { token = await OTDB.token(false); } catch (e) { console.warn("[Open Trivia DB] no session token:", e.message); }
       let diff = difficulty;
       for (let attempt = 0; attempt < 6; attempt++) {
         let url = OTDB.base + "api.php?encode=url3986&amount=" + Math.min(50, amount);
@@ -87,6 +97,7 @@
             if (token) await OTDB.resetToken(token);
             continue;
           case 5: // too many requests: wait and retry
+            OTDB.lastCall = Date.now();
             continue;
           default:
             throw new Error("Open Trivia DB error " + data.response_code);
@@ -171,11 +182,14 @@
     } else {
       let online = [];
       let reached = false;
+      let failReason = opts.skipOnline ? "offline" : "";
       if (!opts.skipOnline) {
         try {
           online = await OTDB.fetch(count, plan.category, plan.difficulty);
           reached = true;
         } catch (e) {
+          failReason = e && e.message ? e.message : String(e);
+          console.warn("[Open Trivia DB] round fell back to built-in pack:", failReason);
           opts.onOffline && opts.onOffline(e);
         }
       }
@@ -185,7 +199,7 @@
       const backup = online.length < count ? pickBackup(count - online.length, key, plan.difficulty, excludeIds) : [];
       questions = online.concat(backup);
       if (!backup.length) note = `${online.length} from Open Trivia DB`;
-      else if (!online.length) note = `${backup.length} from the built-in pack` + (reached ? "" : " (couldn't reach Open Trivia DB)");
+      else if (!online.length) note = `${backup.length} from the built-in pack` + (reached ? "" : ` (couldn't reach Open Trivia DB${failReason ? ": " + failReason : ""})`);
       else note = `${online.length} online + ${backup.length} from the built-in pack`;
     }
     return { name: roundName(plan), questions, note, preparedAt: Date.now() };
