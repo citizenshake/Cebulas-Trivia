@@ -206,3 +206,12 @@ textarea { width: 100%; resize: vertical; }
   .round-scores { grid-template-columns: 1fr 1fr; }
   .custom-items { padding-left: 18px; }
 }
+
+/* ---------- TV connection ---------- */
+.stack-label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+.stack-label select { width: 100%; }
+.remote-box { margin-top: 12px; display: grid; gap: 8px; }
+.room-code { font-weight: 800; color: var(--muted); }
+.room-code b { display: block; font-family: var(--font-heading); font-weight: 400; font-size: 44px; letter-spacing: 0.2em; color: var(--primary); }
+.remote-box ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.remote-box #tvUrl { word-break: break-all; color: var(--text); }

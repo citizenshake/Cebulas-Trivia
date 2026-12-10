@@ -20,8 +20,23 @@
   <main id="stage"></main>
   <div id="confetti" aria-hidden="true"></div>
   <button id="fsBtn" class="fs-btn" type="button">⛶ Full screen (F)</button>
+  <button id="remoteBtn" class="fs-btn remote-btn" type="button">📡 Connect to host</button>
+  <div id="joinBox" class="join hidden">
+    <form id="joinForm" class="join-card">
+      <h2>Connect to the host</h2>
+      <p>Only needed when the host runs the game on a different device (like a phone). Type the 6-digit room code shown on the host screen.</p>
+      <input id="joinCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="123456">
+      <div class="join-actions">
+        <button type="submit">Connect</button>
+        <button type="button" id="joinCancel">Cancel</button>
+        <button type="button" id="joinLeave" class="hidden">Disconnect</button>
+      </div>
+    </form>
+  </div>
 
   <script src="js/store.js"></script>
+  <script src="js/vendor/peerjs.min.js"></script>
+  <script src="js/remote.js"></script>
   <script src="js/tv.js"></script>
 </body>
 </html>

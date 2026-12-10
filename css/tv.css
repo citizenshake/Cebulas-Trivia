@@ -194,3 +194,20 @@ body.idle .fs-btn, body.preview .fs-btn { opacity: 0; pointer-events: none; }
   .times-up { white-space: nowrap; }
   .fs-btn { font-size: 13px; }
 }
+
+/* ---------- connect-to-host (separate TV device mode) ---------- */
+.remote-btn { right: auto; left: calc(var(--u) * 1.5); }
+body.remote-lost::after {
+  content: "📡 Reconnecting…"; position: fixed; top: calc(var(--u) * 1); left: 50%; transform: translateX(-50%);
+  background: var(--warning); color: #fff; font-weight: 800; padding: 4px 14px; border-radius: 999px; font-size: 14px; z-index: 20;
+}
+.join { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: grid; place-items: center; z-index: 30; padding: 16px; }
+.join-card { background: var(--panel); border: 3px solid var(--primary); border-radius: 18px; padding: 24px; max-width: 460px; width: 100%; text-align: center; font-size: 16px; }
+.join-card h2 { margin: 0 0 8px; color: var(--primary); font-family: var(--font-heading); font-weight: 400; }
+.join-card p { color: var(--muted); margin: 0 0 16px; }
+.join-card input { font: inherit; font-family: var(--font-heading); font-size: 40px; letter-spacing: 0.25em; text-align: center; width: 100%; padding: 10px; border-radius: 12px; border: 3px solid var(--panel-line); background: rgba(0,0,0,0.35); color: var(--text); }
+.join-card input:focus { outline: none; border-color: var(--primary); }
+.join-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.join-actions button { font: inherit; font-weight: 800; font-size: 18px; padding: 10px 20px; border-radius: 12px; border: 2px solid var(--panel-line); background: var(--background-alt); color: var(--text); cursor: pointer; }
+.join-actions button[type=submit] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.welcome-line small { font-size: 0.7em; color: var(--muted); }

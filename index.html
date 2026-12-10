@@ -17,6 +17,7 @@
       <h1 data-brand="title"></h1>
       <span class="topbar-sub">Host screen · only you see this</span>
     </div>
+    <span class="net hidden" id="tvLink"></span>
     <span class="net" id="netStatus"></span>
     <button class="btn btn-primary" id="openTv" type="button">📺 Open TV screen</button>
   </header>
@@ -71,6 +72,26 @@
             <button class="btn btn-danger" id="clearAll" type="button">Clear everything</button>
           </div>
           <p class="muted small">Your own questions on the “My questions” tab are never deleted by these buttons.</p>
+        </div>
+        <div class="card">
+          <h2>📺 TV connection</h2>
+          <label class="stack-label">How is the TV connected?
+            <select id="setTvMode">
+              <option value="local">This device is plugged into the TV or casting to it (normal)</option>
+              <option value="remote">The TV is a separate device (I host from my phone)</option>
+            </select>
+          </label>
+          <div id="remoteBox" class="remote-box hidden">
+            <div class="room-code">Room code <b id="roomCode">––––––</b></div>
+            <div><span class="badge" id="remoteStatus">Starting…</span></div>
+            <ol class="small">
+              <li>On the TV (smart TV browser, Fire Stick, Chromebook…) open <b id="tvUrl"></b></li>
+              <li>Press <b>📡 Connect to host</b> (bottom-left corner) and type the room code.</li>
+              <li>Keep this screen on and this page open while you host. Needs internet on both.</li>
+            </ol>
+            <button class="btn btn-sm" type="button" id="newRoom">Get a new code</button>
+          </div>
+          <p class="muted small" id="tvModeHelp">Normal mode works even with no internet. Use the separate-device mode only when the TV can't be connected to this device.</p>
         </div>
       </div>
     </section>
@@ -224,6 +245,8 @@
   <script src="js/store.js"></script>
   <script src="js/backup-pack.js"></script>
   <script src="js/questions.js"></script>
+  <script src="js/vendor/peerjs.min.js"></script>
+  <script src="js/remote.js"></script>
   <script src="js/host.js"></script>
 </body>
 </html>

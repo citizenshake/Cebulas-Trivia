@@ -24,3 +24,7 @@ The host can also change these on the "Teams & format" tab during the night.
 ## Where data is kept
 
 Teams, scores, settings and the host's own questions are saved in the browser on the laptop running the game (nothing is sent anywhere). Use the same browser on the same laptop each night. "My questions → Save to file" makes a backup copy.
+
+## Separate TV device (optional)
+
+If the host runs the game from a phone, the TV can open `tv.html` on its own device (smart TV browser, Fire Stick, Chromebook) and connect with the 6-digit room code shown on the host's "Teams & format" tab. This uses [PeerJS](https://peerjs.com) (MIT license, bundled in `js/vendor`) and its free public server, so both devices need internet. Answers are never sent to the TV unless it is showing them.

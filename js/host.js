@@ -4,7 +4,7 @@
   const esc = Store.esc;
   let S = Store.load();
 
-  function commit() { Store.save(S); }
+  function commit() { Store.save(S); Remote.broadcast(); }
 
   /* ---------------- toast ---------------- */
   let toastTimer;
@@ -35,6 +35,50 @@
     const w = window.open("tv.html", "cebulas-tv", "popup,width=1280,height=720");
     if (!w) toast("Your browser blocked the pop-up. Allow pop-ups for this site and try again.");
     else toast("TV screen opened. Drag it onto the TV and press F for full screen.");
+  });
+
+  /* ---------------- separate TV device (room code) ---------------- */
+  const STATUS = {
+    starting: ["Starting…", ""],
+    waiting: ["Waiting for the TV to connect", "warn"],
+    connected: ["✓ TV connected", "ok"],
+    problem: ["Connection problem. Retrying…", "warn"],
+  };
+  let remoteRunning = null;
+  function applyRemote() {
+    const want = S.settings.tvMode === "remote";
+    if (want && !S.settings.roomCode) { S.settings.roomCode = Remote.newCode(); Store.save(S); }
+    $("setTvMode").value = want ? "remote" : "local";
+    $("remoteBox").classList.toggle("hidden", !want);
+    $("tvModeHelp").classList.toggle("hidden", want);
+    $("roomCode").textContent = S.settings.roomCode || "";
+    $("tvUrl").textContent = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "") + "tv.html";
+    $("tvLink").classList.toggle("hidden", !want);
+    if (want && remoteRunning !== S.settings.roomCode) {
+      Remote.stopHost();
+      remoteRunning = S.settings.roomCode;
+      Remote.startHost(remoteRunning, () => S, (st, n) => {
+        const [text, cls] = STATUS[st] || STATUS.starting;
+        $("remoteStatus").textContent = text + (n > 1 ? ` (${n} screens)` : "");
+        $("remoteStatus").className = "badge " + cls;
+        $("tvLink").textContent = "📺 Room " + remoteRunning + (st === "connected" ? " ✓" : " …");
+        $("tvLink").className = "net " + (st === "connected" ? "on" : "off");
+      });
+    } else if (!want && remoteRunning) {
+      Remote.stopHost();
+      remoteRunning = null;
+    }
+  }
+  $("setTvMode").addEventListener("change", () => {
+    S.settings.tvMode = $("setTvMode").value;
+    commit();
+    applyRemote();
+  });
+  $("newRoom").addEventListener("click", () => {
+    if (!confirm("Get a new room code? The TV will need to connect again with the new code.")) return;
+    S.settings.roomCode = Remote.newCode();
+    commit();
+    applyRemote();
   });
 
   /* ---------------- printing ---------------- */
@@ -80,6 +124,7 @@
     $("setUseTimer").value = S.settings.useTimer ? "on" : "off";
     $("setReveal").value = S.settings.revealMode;
     $("setTimerWrap").classList.toggle("hidden", !S.settings.useTimer);
+    applyRemote();
   }
   $("teamList").addEventListener("input", (e) => {
     const id = e.target.dataset.team;
@@ -696,6 +741,7 @@
     if (a && a.matches("input, textarea, select")) return; // don't disturb typing
     renderTab(activeTab());
   });
+  if (!localStorage.getItem(Store.KEYS.game)) Store.save(S); // mark this browser as the host's
   renderNet();
   showTab(sessionStorage.getItem("cebulas-host-tab") || "setup");
   renderAll();

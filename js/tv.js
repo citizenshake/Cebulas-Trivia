@@ -7,6 +7,12 @@
   if (preview) document.body.classList.add("preview");
   const B = window.BRAND;
   const welcomeLine = B.welcomeLines[Math.floor(Math.random() * B.welcomeLines.length)];
+  // Remote mode: this TV gets the game from a host on another device (room code).
+  const ROOM_KEY = "cebulas-trivia:tv-room";
+  let remoteCode = null;
+  let remoteState = null;
+  let remoteStatus = "";
+  const getState = () => (remoteCode ? remoteState : Store.load());
   let S = Store.load();
   let lastKey = "";
 
@@ -34,7 +40,16 @@
   }
 
   function render(force) {
-    S = Store.load();
+    if (remoteCode && !remoteState) {
+      const key = "waiting:" + remoteStatus;
+      if (!force && key === lastKey) return;
+      lastKey = key;
+      document.body.classList.remove("bar-on");
+      stage.className = "screen-welcome";
+      stage.innerHTML = VIEWS.waiting();
+      return;
+    }
+    S = getState();
     const key = viewKey();
     if (!force && key === lastKey) { tick(); return; }
     lastKey = key;
@@ -54,7 +69,20 @@
     tick();
   }
 
+  const STATUS_TEXT = {
+    connecting: "Connecting to the host…",
+    "no-host": "Can't find the host yet. Make sure the host screen is open with “Separate TV device” turned on.",
+    problem: "Connection problem. Retrying…",
+    connected: "Connected! Waiting for the game…",
+  };
   const VIEWS = {
+    waiting() {
+      return `<section class="welcome">
+        <img class="welcome-logo" src="${esc(B.logo)}" alt="">
+        <h1 class="welcome-title">${esc(B.title)}</h1>
+        <p class="welcome-line">📡 Room ${esc(remoteCode)}<br><small>${esc(STATUS_TEXT[remoteStatus] || STATUS_TEXT.connecting)}</small></p>
+      </section>`;
+    },
     welcome() {
       const teams = S.teams.length
         ? `<div class="welcome-teams">${S.teams.map((t, i) => `<span class="chip" style="animation-delay:${0.6 + i * 0.08}s">${esc(t.name)}</span>`).join("")}</div>`
@@ -205,10 +233,59 @@
   document.addEventListener("mousemove", wake);
   wake();
 
-  Store.subscribe(() => render(false));
+  Store.subscribe(() => { if (!remoteCode) render(false); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) render(false); });
-  setInterval(() => { S.timer && tick(); }, 200);
+  setInterval(() => { S && S.timer && tick(); }, 200);
   // Safety net: re-check saved state every couple of seconds (in case a sync message was missed).
   setInterval(() => render(false), 2000);
-  render(true);
+  /* ---------- connect to a host on another device ---------- */
+  const joinBox = document.getElementById("joinBox");
+  const joinCode = document.getElementById("joinCode");
+  const remoteBtn = document.getElementById("remoteBtn");
+  function startRemote(code) {
+    remoteCode = code;
+    remoteState = null;
+    localStorage.setItem(ROOM_KEY, code);
+    remoteBtn.textContent = "📡 Room " + code;
+    Remote.join(code, (d) => { remoteState = d; render(false); }, (st) => {
+      remoteStatus = st;
+      document.body.classList.toggle("remote-lost", st !== "connected");
+      if (!remoteState) render(false);
+    });
+    render(true);
+  }
+  function stopRemote() {
+    Remote.leave();
+    remoteCode = null;
+    remoteState = null;
+    localStorage.removeItem(ROOM_KEY);
+    document.body.classList.remove("remote-lost");
+    remoteBtn.textContent = "📡 Connect to host";
+    render(true);
+  }
+  remoteBtn.addEventListener("click", () => {
+    joinBox.classList.remove("hidden");
+    document.getElementById("joinLeave").classList.toggle("hidden", !remoteCode);
+    joinCode.value = remoteCode || "";
+    joinCode.focus();
+  });
+  document.getElementById("joinForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = joinCode.value.replace(/\D/g, "");
+    if (code.length !== 6) { joinCode.focus(); return; }
+    joinBox.classList.add("hidden");
+    startRemote(code);
+  });
+  document.getElementById("joinCancel").addEventListener("click", () => joinBox.classList.add("hidden"));
+  document.getElementById("joinLeave").addEventListener("click", () => { joinBox.classList.add("hidden"); stopRemote(); });
+  if (preview) remoteBtn.classList.add("hidden");
+
+  const urlRoom = new URLSearchParams(location.search).get("room");
+  const savedRoom = urlRoom || (!preview && localStorage.getItem(ROOM_KEY));
+  if (savedRoom && /^\d{6}$/.test(savedRoom)) startRemote(savedRoom);
+  else {
+    render(true);
+    // A device that has never run the host screen (e.g. a smart TV) is probably here to join a room.
+    if (!preview && !localStorage.getItem(Store.KEYS.game)) remoteBtn.click();
+  }
 })();
