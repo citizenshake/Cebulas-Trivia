@@ -37,6 +37,15 @@
     else toast("TV screen opened. Drag it onto the TV and press F for full screen.");
   });
 
+  /* ---------------- printing ---------------- */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-print]");
+    if (!b) return;
+    const url = "print.html?mode=" + b.dataset.print;
+    const w = window.open(url, "_blank");
+    if (!w) location.href = url;
+  });
+
   /* ---------------- network status ---------------- */
   function renderNet() {
     const on = navigator.onLine;
