@@ -48,7 +48,11 @@
           <div class="form-grid">
             <label>Rounds <input type="number" id="setRounds" min="1" max="20"></label>
             <label>Questions per round <input type="number" id="setQpr" min="1" max="50"></label>
-            <label>Timer (seconds) <input type="number" id="setTimer" min="5" max="600"></label>
+            <label>Timer
+              <select id="setUseTimer"><option value="on">Countdown timer</option><option value="off">No timer</option></select></label>
+            <label id="setTimerWrap">Seconds per question <input type="number" id="setTimer" min="5" max="600"></label>
+            <label>Show the answers
+              <select id="setReveal"><option value="each">After each question</option><option value="end">All at the end of the round</option></select></label>
             <label class="check"><input type="checkbox" id="setSound"> Buzzer when time runs out</label>
           </div>
           <p class="muted small">Changes save automatically. If you change rounds or questions per round, press “Get questions” again on the Rounds tab.</p>

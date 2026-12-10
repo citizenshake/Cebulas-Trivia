@@ -40,6 +40,7 @@
         } catch (e) {
           lastErr = e.name === "AbortError" ? new Error("timed out") : e;
           console.warn("[Open Trivia DB] attempt " + (attempt + 1) + " failed:", lastErr.message, url);
+          if (attempt >= 1) break; // network problems: try twice, then use the backup pack
         } finally {
           clearTimeout(t);
         }
@@ -65,8 +66,7 @@
       try { return decodeURIComponent(s); } catch (e) { return s; }
     },
     async fetch(amount, category, difficulty) {
-      let token = null;
-      try { token = await OTDB.token(false); } catch (e) { console.warn("[Open Trivia DB] no session token:", e.message); }
+      let token = await OTDB.token(false); // if the internet is down this throws, and we fall back right away
       let diff = difficulty;
       for (let attempt = 0; attempt < 6; attempt++) {
         let url = OTDB.base + "api.php?encode=url3986&amount=" + Math.min(50, amount);

@@ -38,6 +38,8 @@
         questionsPerRound: d.questionsPerRound,
         timerSeconds: d.timerSeconds,
         sound: d.sound !== false,
+        useTimer: d.useTimer !== false,
+        revealMode: d.revealMode === "end" ? "end" : "each",
       },
       teams: [],
       plan: Array.from({ length: d.rounds }, defaultPlanRound),
@@ -45,6 +47,7 @@
       screen: "welcome",
       pos: { round: 0, q: 0 },
       overlayReturn: null,
+      review: false,
       timer: { running: false, endsAt: 0, remainingMs: d.timerSeconds * 1000, expired: false },
       updatedAt: Date.now(),
     };
@@ -55,6 +58,8 @@
     s.rounds = clampInt(s.rounds, 1, 20, 5);
     s.questionsPerRound = clampInt(s.questionsPerRound, 1, 50, 10);
     s.timerSeconds = clampInt(s.timerSeconds, 5, 600, 30);
+    s.useTimer = s.useTimer !== false;
+    s.revealMode = s.revealMode === "end" ? "end" : "each";
     const n = s.rounds;
     while (st.plan.length < n) st.plan.push(defaultPlanRound());
     st.plan.length = n;
@@ -110,6 +115,7 @@
       return t.running ? Math.max(0, t.endsAt - Date.now()) : Math.max(0, t.remainingMs);
     },
     startTimer(st, seconds) {
+      if (!st.settings.useTimer) { st.timer = { running: false, endsAt: 0, remainingMs: 0, expired: false, off: true }; return; }
       const ms = (seconds ?? st.settings.timerSeconds) * 1000;
       st.timer = { running: true, endsAt: Date.now() + ms, remainingMs: ms, expired: false };
     },

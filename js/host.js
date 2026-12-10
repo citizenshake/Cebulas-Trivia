@@ -68,6 +68,9 @@
     $("setQpr").value = S.settings.questionsPerRound;
     $("setTimer").value = S.settings.timerSeconds;
     $("setSound").checked = S.settings.sound;
+    $("setUseTimer").value = S.settings.useTimer ? "on" : "off";
+    $("setReveal").value = S.settings.revealMode;
+    $("setTimerWrap").classList.toggle("hidden", !S.settings.useTimer);
   }
   $("teamList").addEventListener("input", (e) => {
     const id = e.target.dataset.team;
@@ -98,6 +101,13 @@
   onSetting("setQpr", "questionsPerRound", 1, 50);
   onSetting("setTimer", "timerSeconds", 5, 600);
   $("setSound").addEventListener("change", () => { S.settings.sound = $("setSound").checked; commit(); });
+  $("setUseTimer").addEventListener("change", () => {
+    S.settings.useTimer = $("setUseTimer").value === "on";
+    if (S.screen === "question") Store.startTimer(S); else Store.stopTimer(S);
+    commit();
+    renderSetup();
+  });
+  $("setReveal").addEventListener("change", () => { S.settings.revealMode = $("setReveal").value; commit(); renderSetup(); });
 
   $("newGameKeep").addEventListener("click", () => {
     if (!confirm("Start a new game? Scores and this game's questions will be cleared. Team names stay.")) return;
@@ -240,6 +250,7 @@
     S.pos = { round: r, q };
     S.screen = "question";
     S.overlayReturn = null;
+    S.review = false;
     Store.startTimer(S);
   }
 
@@ -266,9 +277,16 @@
       case "roundIntro":
         showQuestion(r, 0); break;
       case "question":
-        S.screen = "answer"; Store.stopTimer(S, 0); break;
+        if (S.settings.revealMode === "end") {
+          if (q + 1 < cur().questions.length) showQuestion(r, q + 1);
+          else { S.pos.q = 0; S.review = true; S.screen = "answer"; Store.stopTimer(S, 0); } // go over the answers
+        } else { S.screen = "answer"; Store.stopTimer(S, 0); }
+        break;
       case "answer":
-        if (q + 1 < cur().questions.length) showQuestion(r, q + 1);
+        if (S.review) {
+          if (q + 1 < cur().questions.length) S.pos.q = q + 1;
+          else { S.screen = "roundEnd"; S.review = false; Store.stopTimer(S); }
+        } else if (q + 1 < cur().questions.length) showQuestion(r, q + 1);
         else { S.screen = "roundEnd"; Store.stopTimer(S); }
         break;
       case "roundEnd":
@@ -288,14 +306,18 @@
     const r = S.pos.round, q = S.pos.q;
     switch (S.screen) {
       case "question":
-        if (q > 0) { S.pos.q = q - 1; S.screen = "answer"; } else S.screen = "roundIntro";
+        if (q > 0) { S.pos.q = q - 1; S.screen = S.settings.revealMode === "end" ? "question" : "answer"; } else S.screen = "roundIntro";
         Store.stopTimer(S); break;
-      case "answer": S.screen = "question"; Store.stopTimer(S); break;
+      case "answer":
+        if (S.review && q > 0) S.pos.q = q - 1;
+        else if (S.review) { S.review = false; S.pos.q = cur().questions.length - 1; S.screen = "question"; }
+        else S.screen = "question";
+        Store.stopTimer(S); break;
       case "roundIntro":
         if (r > 0 && S.rounds[r - 1]) { S.pos = { round: r - 1, q: S.rounds[r - 1].questions.length - 1 }; S.screen = "scoreboard"; }
         else S.screen = "welcome";
         break;
-      case "roundEnd": S.pos.q = cur().questions.length - 1; S.screen = "answer"; break;
+      case "roundEnd": S.pos.q = cur().questions.length - 1; S.screen = "answer"; S.review = S.settings.revealMode === "end"; break;
       case "scoreboard": S.screen = "roundEnd"; break;
       case "final": S.screen = "scoreboard"; break;
       default: return;
@@ -381,8 +403,12 @@
     switch (S.screen) {
       case "welcome": return `▶ Start Round ${r + 1}`;
       case "roundIntro": return "▶ Show Question 1";
-      case "question": return "👀 Reveal the answer";
-      case "answer": return q + 1 < cur().questions.length ? `▶ Question ${q + 2}` : "🏁 End the round";
+      case "question":
+        if (S.settings.revealMode === "end") return q + 1 < cur().questions.length ? `▶ Question ${q + 2}` : "📝 Go over the answers";
+        return "👀 Reveal the answer";
+      case "answer":
+        if (S.review) return q + 1 < cur().questions.length ? `▶ Answer ${q + 2}` : "🏁 End the round";
+        return q + 1 < cur().questions.length ? `▶ Question ${q + 2}` : "🏁 End the round";
       case "roundEnd": return "🏆 Show the scoreboard";
       case "scoreboard": return lastRound() ? "🎉 Show the winners" : `▶ Start Round ${r + 2}`;
       case "final": return "🎉 Game over!";
@@ -426,7 +452,7 @@
     $("nextBtn").textContent = nextLabel();
     $("nextBtn").disabled = S.screen === "final" && !S.overlayReturn;
     $("backBtn").disabled = S.screen === "welcome" && !S.overlayReturn;
-    $("hostTimerBox").classList.toggle("hidden", S.screen !== "question");
+    $("hostTimerBox").classList.toggle("hidden", S.screen !== "question" || !S.settings.useTimer);
     $("showScoresBtn").textContent = S.screen === "scoreboard" && S.overlayReturn ? "🏆 Scoreboard is showing" : "🏆 Show scoreboard";
 
     // up next list

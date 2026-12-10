@@ -26,7 +26,7 @@
 
   function viewKey() {
     const q = currentQuestion();
-    const base = { s: S.screen, p: S.pos, q: q && q.id + q.text };
+    const base = { s: S.screen, p: S.pos, q: q && q.id + q.text, t0: S.settings.useTimer, rv: S.review };
     if (S.screen === "scoreboard" || S.screen === "final" || S.screen === "welcome")
       base.t = S.teams.map((t) => t.name + ":" + Store.total(t));
     if (S.screen === "roundIntro") base.r = S.rounds[S.pos.round] && S.rounds[S.pos.round].name + S.plan[S.pos.round].difficulty;
@@ -75,8 +75,8 @@
         <div class="round-kicker">Round</div>
         <div class="round-number heading">${S.pos.round + 1}</div>
         <h1 class="round-name">${esc(r.name)}</h1>
-        <div class="round-meta">${diff}<span>${r.questions.length} questions</span><span>·</span><span>${S.settings.timerSeconds} seconds each</span></div>
-        <p class="round-hint">Write your answers on your sheet ✏️</p>
+        <div class="round-meta">${diff}<span>${r.questions.length} questions</span>${S.settings.useTimer ? `<span>·</span><span>${S.settings.timerSeconds} seconds each</span>` : ""}</div>
+        <p class="round-hint">Write your answers on your sheet ✏️${S.settings.revealMode === "end" ? "<br>Answers at the end of the round." : ""}</p>
       </section>`;
     },
     question() { return questionView(false); },
@@ -144,7 +144,7 @@
       <div class="q-top">
         <div class="q-number"><span class="heading">Q${S.pos.q + 1}</span><small>of ${r.questions.length}</small></div>
         <div class="q-meta">${meta}</div>
-        ${reveal ? `<div class="reveal-badge">Answer</div>` : `<div class="timer" id="timer">
+        ${reveal ? `<div class="reveal-badge">${S.review ? "Answers" : "Answer"}</div>` : !S.settings.useTimer ? "" : `<div class="timer" id="timer">
           <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="54"/><circle class="ring" id="ring" cx="60" cy="60" r="54" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg>
           <span id="timerText"></span></div>`}
       </div>
