@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trivia Night · TV</title>
+  <link rel="icon" href="img/logo-placeholder.svg">
+  <script src="branding.js"></script>
+  <script src="game-settings.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/tv.css">
+</head>
+<body class="tv">
+  <div id="bubbles" aria-hidden="true"></div>
+  <header class="tv-bar">
+    <img class="tv-bar-logo" data-brand="logo" alt="">
+    <span class="tv-bar-title heading" data-brand="title"></span>
+    <span class="tv-bar-round" id="barRound"></span>
+  </header>
+  <main id="stage"></main>
+  <div id="confetti" aria-hidden="true"></div>
+  <button id="fsBtn" class="fs-btn" type="button">⛶ Full screen (F)</button>
+
+  <script src="js/store.js"></script>
+  <script src="js/tv.js"></script>
+</body>
+</html>

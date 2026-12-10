@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trivia Night · Host</title>
+  <link rel="icon" href="img/logo-placeholder.svg">
+  <script src="branding.js"></script>
+  <script src="game-settings.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/host.css">
+</head>
+<body class="host">
+  <header class="topbar">
+    <img class="topbar-logo" data-brand="logo" alt="">
+    <div class="topbar-titles">
+      <h1 data-brand="title"></h1>
+      <span class="topbar-sub">Host screen · only you see this</span>
+    </div>
+    <span class="net" id="netStatus"></span>
+    <button class="btn btn-primary" id="openTv" type="button">📺 Open TV screen</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="setup">1 · Teams &amp; format</button>
+    <button data-tab="rounds">2 · Rounds</button>
+    <button data-tab="play">3 · Play</button>
+    <button data-tab="scores">Scores</button>
+    <button data-tab="custom">My questions</button>
+    <button data-tab="help">Help</button>
+  </nav>
+
+  <main>
+    <!-- ================= SETUP ================= -->
+    <section class="tab" id="tab-setup">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Teams</h2>
+          <form id="teamForm" class="row">
+            <input id="teamName" type="text" maxlength="40" placeholder="Team name, then press Enter" autocomplete="off">
+            <button class="btn btn-primary" type="submit">Add team</button>
+          </form>
+          <ul class="team-list" id="teamList"></ul>
+          <p class="muted small" id="teamCount"></p>
+        </div>
+        <div class="card">
+          <h2>Game format</h2>
+          <div class="form-grid">
+            <label>Rounds <input type="number" id="setRounds" min="1" max="20"></label>
+            <label>Questions per round <input type="number" id="setQpr" min="1" max="50"></label>
+            <label>Timer (seconds) <input type="number" id="setTimer" min="5" max="600"></label>
+            <label class="check"><input type="checkbox" id="setSound"> Buzzer when time runs out</label>
+          </div>
+          <p class="muted small">Changes save automatically. If you change rounds or questions per round, press “Get questions” again on the Rounds tab.</p>
+          <hr>
+          <h3>Start over</h3>
+          <div class="row wrap">
+            <button class="btn" id="newGameKeep" type="button">New game (keep team names)</button>
+            <button class="btn btn-danger" id="clearAll" type="button">Clear everything</button>
+          </div>
+          <p class="muted small">Your own questions on the “My questions” tab are never deleted by these buttons.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ROUNDS ================= -->
+    <section class="tab" id="tab-rounds">
+      <div class="card">
+        <div class="row space">
+          <h2>Rounds</h2>
+          <button class="btn btn-primary btn-lg" id="prepAll" type="button">⬇ Get questions for all rounds</button>
+        </div>
+        <p class="muted small">Pick where each round's questions come from, then press <b>Get questions</b>. Questions are saved right away, so the game keeps working even if the Wi-Fi drops later. Online questions come from the Open Trivia Database; anything it can't provide is filled from the built-in pack.</p>
+        <div class="prep-status hidden" id="prepStatus"></div>
+        <div id="roundPlan" class="round-plan"></div>
+      </div>
+    </section>
+
+    <!-- ================= PLAY ================= -->
+    <section class="tab" id="tab-play">
+      <div class="play-grid">
+        <div class="play-main">
+          <div class="card play-card">
+            <div class="play-status" id="playStatus"></div>
+            <div class="host-q" id="hostQ"></div>
+            <div class="host-timer" id="hostTimerBox">
+              <span class="host-timer-num" id="hostTimer">0:30</span>
+              <button class="btn" id="tPause" type="button">⏸ Pause</button>
+              <button class="btn" id="tAdd" type="button">+10 s</button>
+              <button class="btn" id="tRestart" type="button">↺ Restart</button>
+            </div>
+            <button class="btn btn-primary btn-xl" id="nextBtn" type="button">Next</button>
+            <div class="row wrap play-secondary">
+              <button class="btn" id="backBtn" type="button">◀ Back</button>
+              <button class="btn" id="replaceBtn" type="button">🔁 Swap this question</button>
+              <button class="btn" id="showScoresBtn" type="button">🏆 Show scoreboard</button>
+              <button class="btn" id="showWelcomeBtn" type="button">🏠 Show welcome screen</button>
+            </div>
+            <details class="jump">
+              <summary>Jump to a question</summary>
+              <div class="row wrap">
+                <label>Round <select id="jumpRound"></select></label>
+                <label>Question <select id="jumpQ"></select></label>
+                <button class="btn" id="jumpGo" type="button">Show it</button>
+              </div>
+            </details>
+          </div>
+          <div class="card">
+            <h3 id="roundScoresTitle">Round scores</h3>
+            <p class="muted small">After you mark the answer sheets, type each team's points for this round. The scoreboard updates instantly.</p>
+            <div id="roundScores" class="round-scores"></div>
+          </div>
+        </div>
+        <div class="play-side">
+          <div class="card">
+            <h3>On the TV right now</h3>
+            <div class="preview-wrap" id="previewWrap"><iframe id="preview" src="tv.html?preview=1" title="TV preview" tabindex="-1"></iframe></div>
+            <p class="muted small">This is a live preview of the players' screen. Press <b>📺 Open TV screen</b> (top right) to open it in its own window for the TV.</p>
+          </div>
+          <div class="card">
+            <h3>Up next in this round</h3>
+            <ol class="upnext" id="upNext"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCORES ================= -->
+    <section class="tab" id="tab-scores">
+      <div class="card">
+        <div class="row space">
+          <h2>Scores</h2>
+          <button class="btn btn-primary" id="scoresToTv" type="button">🏆 Show scoreboard on TV</button>
+        </div>
+        <p class="muted small">Type points in any box. Totals and the TV update automatically.</p>
+        <div class="table-wrap"><table class="score-table" id="scoreTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ================= CUSTOM QUESTIONS ================= -->
+    <section class="tab" id="tab-custom">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Add a question</h2>
+          <form id="customForm" class="stack">
+            <label>Group name (this becomes a round you can pick)
+              <input id="cSet" type="text" list="setList" placeholder="e.g. Cebula's Round" maxlength="40" required>
+              <datalist id="setList"></datalist>
+            </label>
+            <label>Question <textarea id="cText" rows="2" required maxlength="300"></textarea></label>
+            <label>Correct answer <input id="cAnswer" type="text" required maxlength="120"></label>
+            <fieldset>
+              <legend>Wrong answers (optional: fill these to show A/B/C/D choices)</legend>
+              <div class="row wrap">
+                <input class="cWrong" type="text" maxlength="120" placeholder="Wrong answer 1">
+                <input class="cWrong" type="text" maxlength="120" placeholder="Wrong answer 2">
+                <input class="cWrong" type="text" maxlength="120" placeholder="Wrong answer 3">
+              </div>
+            </fieldset>
+            <div class="row">
+              <button class="btn btn-primary" type="submit" id="cSubmit">Add question</button>
+              <button class="btn hidden" type="button" id="cCancel">Cancel edit</button>
+            </div>
+          </form>
+          <details class="bulk">
+            <summary>Add many at once (paste)</summary>
+            <p class="muted small">One question per line: <code>Question | Answer</code>, or with choices: <code>Question | Answer | Wrong 1 | Wrong 2 | Wrong 3</code></p>
+            <textarea id="bulkText" rows="6" placeholder="What year did Cebula's open? | 1999"></textarea>
+            <button class="btn" type="button" id="bulkAdd">Add these to the group above</button>
+          </details>
+        </div>
+        <div class="card">
+          <div class="row space">
+            <h2>Your questions</h2>
+            <div class="row">
+              <button class="btn btn-sm" type="button" id="exportCustom">⬇ Save to file</button>
+              <label class="btn btn-sm">⬆ Load from file<input type="file" id="importCustom" accept=".json,application/json" hidden></label>
+            </div>
+          </div>
+          <p class="muted small">These stay in this browser. Use “Save to file” now and then as a backup, or to move them to another laptop.</p>
+          <div id="customList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HELP ================= -->
+    <section class="tab" id="tab-help">
+      <div class="card prose">
+        <h2>How to run trivia night</h2>
+        <ol>
+          <li><b>Connect the TV.</b> Plug the laptop into the TV with HDMI, or cast to it. On Windows press <kbd>Windows</kbd> + <kbd>P</kbd> and choose <b>Extend</b> (not “Duplicate”), so the TV is a second screen and players can't see this host screen. On a Mac: System Settings → Displays → set the TV to “Extended display”.</li>
+          <li><b>Open the TV screen.</b> Press <b>📺 Open TV screen</b>. Drag that new window onto the TV, click inside it and press <kbd>F</kbd> for full screen.</li>
+          <li><b>Casting instead of a cable?</b> In Chrome, open the TV screen window, click the ⋮ menu → <b>Cast…</b> → pick the TV. It works the same way.</li>
+          <li><b>Add teams</b> on tab 1 as they arrive. You can add teams later, too.</li>
+          <li><b>Pick rounds</b> on tab 2 and press <b>Get questions for all rounds</b>. Do this before the game starts, while the Wi-Fi is good.</li>
+          <li><b>Play</b> on tab 3. Just keep pressing the big button: round intro → question (the timer starts) → reveal answer → next question… At the end of a round, mark the sheets, type the scores, and show the scoreboard.</li>
+        </ol>
+        <h3>Good to know</h3>
+        <ul>
+          <li>Everything is saved in this browser. If you refresh or the laptop restarts, the game picks up where you left off. Use the same browser on the same laptop.</li>
+          <li>A bad question? Press <b>🔁 Swap this question</b> to replace it with one from the built-in pack.</li>
+          <li>No internet? Rounds use the built-in backup pack automatically.</li>
+          <li>Keyboard shortcuts on the Play tab: <kbd>Space</kbd> or <kbd>→</kbd> = next, <kbd>←</kbd> = back, <kbd>P</kbd> = pause timer.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/backup-pack.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/host.js"></script>
+</body>
+</html>
