@@ -277,7 +277,10 @@
       case "roundIntro":
         showQuestion(r, 0); break;
       case "question":
-        if (S.settings.revealMode === "end") {
+        if (S.settings.revealMode === "never") {
+          if (q + 1 < cur().questions.length) showQuestion(r, q + 1);
+          else { S.screen = "roundEnd"; Store.stopTimer(S); }
+        } else if (S.settings.revealMode === "end") {
           if (q + 1 < cur().questions.length) showQuestion(r, q + 1);
           else { S.pos.q = 0; S.review = true; S.screen = "answer"; Store.stopTimer(S, 0); } // go over the answers
         } else { S.screen = "answer"; Store.stopTimer(S, 0); }
@@ -306,7 +309,7 @@
     const r = S.pos.round, q = S.pos.q;
     switch (S.screen) {
       case "question":
-        if (q > 0) { S.pos.q = q - 1; S.screen = S.settings.revealMode === "end" ? "question" : "answer"; } else S.screen = "roundIntro";
+        if (q > 0) { S.pos.q = q - 1; S.screen = S.settings.revealMode === "each" ? "answer" : "question"; } else S.screen = "roundIntro";
         Store.stopTimer(S); break;
       case "answer":
         if (S.review && q > 0) S.pos.q = q - 1;
@@ -317,7 +320,11 @@
         if (r > 0 && S.rounds[r - 1]) { S.pos = { round: r - 1, q: S.rounds[r - 1].questions.length - 1 }; S.screen = "scoreboard"; }
         else S.screen = "welcome";
         break;
-      case "roundEnd": S.pos.q = cur().questions.length - 1; S.screen = "answer"; S.review = S.settings.revealMode === "end"; break;
+      case "roundEnd":
+        S.pos.q = cur().questions.length - 1;
+        S.screen = S.settings.revealMode === "never" ? "question" : "answer";
+        S.review = S.settings.revealMode === "end";
+        Store.stopTimer(S); break;
       case "scoreboard": S.screen = "roundEnd"; break;
       case "final": S.screen = "scoreboard"; break;
       default: return;
@@ -404,6 +411,7 @@
       case "welcome": return `▶ Start Round ${r + 1}`;
       case "roundIntro": return "▶ Show Question 1";
       case "question":
+        if (S.settings.revealMode === "never") return q + 1 < cur().questions.length ? `▶ Question ${q + 2}` : "🏁 End the round";
         if (S.settings.revealMode === "end") return q + 1 < cur().questions.length ? `▶ Question ${q + 2}` : "📝 Go over the answers";
         return "👀 Reveal the answer";
       case "answer":

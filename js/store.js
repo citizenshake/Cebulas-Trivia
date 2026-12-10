@@ -39,7 +39,8 @@
         timerSeconds: d.timerSeconds,
         sound: d.sound !== false,
         useTimer: d.useTimer !== false,
-        revealMode: d.revealMode === "end" ? "end" : "each",
+        revealMode: ["each", "end"].includes(d.revealMode) ? d.revealMode : "never",
+        revealV: 2,
       },
       teams: [],
       plan: Array.from({ length: d.rounds }, defaultPlanRound),
@@ -59,7 +60,7 @@
     s.questionsPerRound = clampInt(s.questionsPerRound, 1, 50, 10);
     s.timerSeconds = clampInt(s.timerSeconds, 5, 600, 30);
     s.useTimer = s.useTimer !== false;
-    s.revealMode = s.revealMode === "end" ? "end" : "each";
+    s.revealMode = ["each", "end", "never"].includes(s.revealMode) ? s.revealMode : "never";
     const n = s.rounds;
     while (st.plan.length < n) st.plan.push(defaultPlanRound());
     st.plan.length = n;
@@ -78,6 +79,7 @@
     if (!raw || typeof raw !== "object") return base;
     const st = Object.assign(base, raw);
     st.settings = Object.assign(defaultState().settings, raw.settings || {});
+    if (raw.settings && raw.settings.revealV !== 2) { st.settings.revealMode = "never"; st.settings.revealV = 2; } // new default for older saved games
     st.timer = Object.assign(defaultState().timer, raw.timer || {});
     st.pos = Object.assign({ round: 0, q: 0 }, raw.pos || {});
     st.teams = Array.isArray(raw.teams) ? raw.teams : [];
