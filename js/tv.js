@@ -174,11 +174,11 @@
         <div class="q-meta">${meta}</div>
         ${reveal ? `<div class="reveal-badge">${S.review ? "Answers" : "Answer"}</div>` : !S.settings.useTimer ? "" : `<div class="timer" id="timer">
           <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="54"/><circle class="ring" id="ring" cx="60" cy="60" r="54" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg>
-          <span id="timerText"></span></div>`}
+          <span id="timerText"></span></div>
+        <div class="times-up hidden" id="timesUp">Time's up! ✋ Pencils down</div>`}
       </div>
       <h1 class="q-text ${qSize}">${esc(q.text)}</h1>
       ${body}
-      <div class="times-up hidden" id="timesUp">Time's up! ✋ Pencils down</div>
     </section>`;
   }
 
@@ -195,6 +195,8 @@
     timer.classList.toggle("low", secs <= 10 && secs > 0);
     timer.classList.toggle("paused", !S.timer.running && left > 0);
     timer.classList.toggle("done", left <= 0);
+    // When time is up the banner takes the timer's place, so it never covers a choice.
+    timer.classList.toggle("hidden", left <= 0);
     document.getElementById("timesUp").classList.toggle("hidden", left > 0);
   }
 
