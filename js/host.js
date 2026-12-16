@@ -317,12 +317,17 @@
     return !!(S.rounds[r] && S.rounds[r].questions.length);
   }
 
+  function closeOverlay() {
+    const back = S.overlayReturn;
+    S.screen = back.screen;
+    S.overlayReturn = null;
+    // the countdown was running when the overlay opened: carry on where it stopped
+    if (back.resume && S.screen === "question" && S.timer.remainingMs > 0) { S.timer.endsAt = Date.now() + S.timer.remainingMs; S.timer.running = true; }
+    done();
+  }
+
   async function advance() {
-    if (S.overlayReturn) {
-      S.screen = S.overlayReturn.screen;
-      S.overlayReturn = null;
-      return done();
-    }
+    if (S.overlayReturn) return closeOverlay();
     const r = S.pos.round, q = S.pos.q;
     switch (S.screen) {
       case "welcome":
@@ -331,6 +336,7 @@
       case "roundIntro":
         showQuestion(r, 0); break;
       case "question":
+        if (S.review) { S.screen = "answer"; Store.stopTimer(S, 0); break; } // swapped in during the answer review
         if (S.settings.revealMode === "never") {
           if (q + 1 < cur().questions.length) showQuestion(r, q + 1);
           else { S.screen = "roundEnd"; Store.stopTimer(S); }
@@ -359,10 +365,14 @@
   }
 
   function goBack() {
-    if (S.overlayReturn) { S.screen = S.overlayReturn.screen; S.overlayReturn = null; return done(); }
+    if (S.overlayReturn) return closeOverlay();
     const r = S.pos.round, q = S.pos.q;
     switch (S.screen) {
       case "question":
+        if (S.review) { // swapped in during the answer review
+          if (q > 0) { S.pos.q = q - 1; S.screen = "answer"; } else { S.review = false; S.pos.q = cur().questions.length - 1; }
+          Store.stopTimer(S); break;
+        }
         if (q > 0) { S.pos.q = q - 1; S.screen = S.settings.revealMode === "each" ? "answer" : "question"; } else S.screen = "roundIntro";
         Store.stopTimer(S); break;
       case "answer":
@@ -389,7 +399,7 @@
   function showOverlay(target) {
     if (S.screen === target) return;
     if (S.screen === "roundEnd" && target === "scoreboard") { S.screen = "scoreboard"; return done(); }
-    if (!S.overlayReturn && S.screen !== "welcome") S.overlayReturn = { screen: S.screen };
+    if (!S.overlayReturn && S.screen !== "welcome") S.overlayReturn = { screen: S.screen, resume: S.timer.running };
     if (S.timer.running) { S.timer.remainingMs = Store.timerRemaining(S); S.timer.running = false; }
     S.screen = target;
     done();
@@ -465,6 +475,7 @@
       case "welcome": return `▶ Start Round ${r + 1}`;
       case "roundIntro": return "▶ Show Question 1";
       case "question":
+        if (S.review) return "👀 Reveal the answer";
         if (S.settings.revealMode === "never") return q + 1 < cur().questions.length ? `▶ Question ${q + 2}` : "🏁 End the round";
         if (S.settings.revealMode === "end") return q + 1 < cur().questions.length ? `▶ Question ${q + 2}` : "📝 Go over the answers";
         return "👀 Reveal the answer";

@@ -65,7 +65,7 @@ body.bar-on .tv-bar { transform: none; }
 
 /* ---------- question ---------- */
 .question { display: flex; flex-direction: column; gap: calc(var(--u) * 2.2); }
-.q-top { display: flex; align-items: center; gap: calc(var(--u) * 2); animation: fade-in 0.4s both; }
+.q-top { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 2); animation: fade-in 0.4s both; }
 .q-number { display: flex; flex-direction: column; align-items: center; background: var(--secondary); border-radius: calc(var(--u) * 1.2); padding: calc(var(--u) * 0.6) calc(var(--u) * 1.4); box-shadow: 0 6px 0 rgba(0,0,0,0.35); }
 .q-number .heading { font-size: calc(var(--u) * 3.6); line-height: 1; }
 .q-number small { font-weight: 800; font-size: calc(var(--u) * 1.3); opacity: 0.9; }
@@ -123,7 +123,7 @@ body.bar-on .tv-bar { transform: none; }
 .reveal-badge { margin-left: auto; background: var(--correct); color: #10200f; font-family: var(--font-heading); font-size: calc(var(--u) * 2.4); padding: 0.3em 1em; border-radius: 999px; animation: pop-in 0.5s both; }
 
 .times-up {
-  position: fixed; left: 50%; bottom: calc(var(--u) * 2.5); transform: translateX(-50%);
+  margin-left: auto; white-space: nowrap;
   background: var(--warning); color: #fff; font-family: var(--font-heading); font-size: calc(var(--u) * 2.6);
   padding: 0.35em 1.4em; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   animation: pop-in 0.4s cubic-bezier(.2,1.6,.4,1) both;
@@ -191,7 +191,7 @@ body.idle .fs-btn, body.preview .fs-btn { opacity: 0; pointer-events: none; }
   .welcome-tagline { letter-spacing: 0.12em; }
   .sb-list.two-col { grid-template-columns: 1fr; }
   .sb-row, .two-col .sb-row { font-size: calc(var(--u) * 2.6); }
-  .times-up { white-space: nowrap; }
+  .times-up { margin: 0 auto; }
   .fs-btn { font-size: 13px; }
 }
 
@@ -211,3 +211,4 @@ body.remote-lost::after {
 .join-actions button { font: inherit; font-weight: 800; font-size: 18px; padding: 10px 20px; border-radius: 12px; border: 2px solid var(--panel-line); background: var(--background-alt); color: var(--text); cursor: pointer; }
 .join-actions button[type=submit] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
 .welcome-line small { font-size: 0.7em; color: var(--muted); }
+.q-top:has(.times-up) { min-height: calc(var(--u) * 10); } /* no jump when "Time's up" replaces the timer */
